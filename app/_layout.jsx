@@ -17,8 +17,6 @@ export default function RootLayout() {
     Quicksand_700Bold,
 
     SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
-    SpecialElite: require('../assets/fonts/SpecialElite-Regular.ttf'),
-    ProtestRevolution: require('../assets/fonts/ProtestRevolution-Regular.ttf'),
   });
 
   if (!fontsLoaded) {

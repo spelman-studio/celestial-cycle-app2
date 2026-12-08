@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   View,
   Text,
@@ -10,8 +10,11 @@ import {
   Ionicons,
   MaterialCommunityIcons,
 } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 
-import { screenColors, styles } from "../../styles";
+import { screenColors, sleepColors, styles } from "../../styles";
+import useOxfordDayNight from "../../hooks/useOxfordDayNight";
+import ThemedImageCard from "../../components/ThemedImageCard";
 
 const LESSONS = [
   {
@@ -51,14 +54,18 @@ const LESSONS = [
   },
 ];
 
-export default function LearnScreen({ colors = screenColors } = {}) {
+export default function LearnScreen() {
+  const isNight = useOxfordDayNight();
   const [expanded, setExpanded] = useState("1");
+  const colors = isNight ? sleepColors : screenColors;
 
   return (
-    <ScrollView
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={styles.scrollContent}
-    >
+    <LinearGradient colors={colors.backgroundGradient} style={{ flex: 1 }}>
+      <ScrollView
+        style={{ backgroundColor: "transparent" }}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+      >
       {/* HEADER */}
 
       <Text style={[styles.pageEyebrow, { color: colors.accent }]}>
@@ -74,13 +81,28 @@ export default function LearnScreen({ colors = screenColors } = {}) {
         influence your sleep-wake cycle.
       </Text>
 
+      <ThemedImageCard
+        source={
+          isNight
+            ? require("../../assets/images/learn-purple-nebula.jpg")
+            : require("../../assets/images/learn-pink-flowers.jpg")
+        }
+        accessibilityLabel={
+          isNight ? "A purple galaxy filled with stars" : "Pink flowers in bloom"
+        }
+        caption={
+          isNight
+            ? "Explore the quiet of the night sky."
+            : "Notice the beauty in small things."
+        }
+        colors={colors}
+      />
+
       {/* FEATURE CARD */}
 
-      <View
-        style={[
-          styles.learnHero,
-          { backgroundColor: colors.primaryLight },
-        ]}
+      <LinearGradient
+        colors={colors.heroGradient}
+        style={styles.learnHero}
       >
         <View style={styles.learnHeroIcon}>
           <MaterialCommunityIcons
@@ -98,7 +120,7 @@ export default function LearnScreen({ colors = screenColors } = {}) {
           Your circadian rhythm helps guide your sleep, energy, and daily
           patterns over a roughly 24-hour cycle.
         </Text>
-      </View>
+      </LinearGradient>
 
       {/* LESSONS */}
 
@@ -283,6 +305,7 @@ export default function LearnScreen({ colors = screenColors } = {}) {
         service. If you have ongoing sleep difficulties, consider speaking
         with a qualified healthcare professional.
       </Text>
-    </ScrollView>
+      </ScrollView>
+    </LinearGradient>
   );
 }

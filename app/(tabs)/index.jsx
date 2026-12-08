@@ -1,22 +1,62 @@
 
-import React, { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import {
+  ActivityIndicator,
   View,
   Text,
   ScrollView,
   Pressable,
   StyleSheet,
-  StatusBar,
 } from 'react-native';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
+import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import useOxfordDayNight from '../../hooks/useOxfordDayNight';
+import { screenColors, sleepColors } from '../../styles';
+
+const WEATHER_API_URL =
+  'https://api.open-meteo.com/v1/forecast?latitude=39.5070&longitude=-84.7452&current=temperature_2m,weather_code&temperature_unit=fahrenheit&timezone=America%2FNew_York';
+
+const WEATHER_DESCRIPTIONS = {
+  0: 'Clear sky',
+  1: 'Mainly clear',
+  2: 'Partly cloudy',
+  3: 'Overcast',
+  45: 'Fog',
+  48: 'Rime fog',
+  51: 'Light drizzle',
+  53: 'Drizzle',
+  55: 'Dense drizzle',
+  56: 'Freezing drizzle',
+  57: 'Freezing drizzle',
+  61: 'Light rain',
+  63: 'Rain',
+  65: 'Heavy rain',
+  66: 'Freezing rain',
+  67: 'Freezing rain',
+  71: 'Light snow',
+  73: 'Snow',
+  75: 'Heavy snow',
+  77: 'Snow grains',
+  80: 'Rain showers',
+  81: 'Rain showers',
+  82: 'Heavy rain showers',
+  85: 'Snow showers',
+  86: 'Heavy snow showers',
+  95: 'Thunderstorm',
+  96: 'Thunderstorm with hail',
+  99: 'Thunderstorm with hail',
+};
 
 export default function HomeScreen() {
-  // Day and night theme
-  const [isNight, setIsNight] = useState(false);
+  const isNight = useOxfordDayNight();
+  const [weatherRefreshKey, setWeatherRefreshKey] = useState(0);
+  const [weatherStatus, setWeatherStatus] = useState('loading');
+  const [weather, setWeather] = useState(null);
 
   // User's sleep schedule
   const [bedtime, setBedtime] = useState(23);
@@ -25,28 +65,59 @@ export default function HomeScreen() {
   // Track completed daily tips
   const [completedTips, setCompletedTips] = useState([]);
 
-  // Theme colors
-  const colors = isNight
-    ? {
-        background: '#171527',
-        card: '#242139',
-        secondaryCard: '#302B43',
-        text: '#F4F0FF',
-        secondaryText: '#B9B1CE',
-        accent: '#D6B8FF',
-        accentDark: '#A98BE0',
-        border: '#39334F',
+  const palette = isNight ? sleepColors : screenColors;
+  const colors = {
+    ...palette,
+    card: palette.surface,
+    secondaryCard: palette.surfaceAlt,
+    secondaryText: palette.muted,
+    accentDark: palette.primary,
+  };
+
+  useEffect(() => {
+    let isActive = true;
+
+    async function loadWeather() {
+      setWeatherStatus('loading');
+
+      try {
+        const response = await fetch(WEATHER_API_URL);
+        if (!response.ok) {
+          throw new Error(`Open-Meteo request failed (${response.status}).`);
+        }
+
+        const data = await response.json();
+        const current = data?.current;
+        const description = WEATHER_DESCRIPTIONS[current?.weather_code];
+
+        if (
+          !Number.isFinite(current?.temperature_2m) ||
+          !description
+        ) {
+          throw new Error('Open-Meteo returned invalid current conditions.');
+        }
+
+        if (isActive) {
+          setWeather({
+            temperature: current.temperature_2m,
+            description,
+          });
+          setWeatherStatus('success');
+        }
+      } catch (error) {
+        console.error('Unable to load current conditions from Open-Meteo.', error);
+        if (isActive) {
+          setWeatherStatus('error');
+        }
       }
-    : {
-        background: '#F7F3FF',
-        card: '#FFFFFF',
-        secondaryCard: '#EEE7FC',
-        text: '#302747',
-        secondaryText: '#777087',
-        accent: '#A98BE0',
-        accentDark: '#8064BA',
-        border: '#E8DFF5',
-      };
+    }
+
+    loadWeather();
+
+    return () => {
+      isActive = false;
+    };
+  }, [weatherRefreshKey]);
 
   // Daily tips change depending on the selected mode
   const tips = isNight
@@ -138,15 +209,11 @@ export default function HomeScreen() {
   );
 
   return (
-    <SafeAreaView
-      style={[styles.safeArea, { backgroundColor: colors.background }]}
-      edges={['top']}
+    <LinearGradient
+      colors={colors.backgroundGradient}
+      style={styles.safeArea}
     >
-      <StatusBar
-        barStyle={isNight ? 'light-content' : 'dark-content'}
-        backgroundColor={colors.background}
-      />
-
+      <SafeAreaView style={styles.safeArea} edges={['top']}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
@@ -154,16 +221,13 @@ export default function HomeScreen() {
 
         {/* HEADER */}
         <View style={styles.header}>
-          <View>
-            <Text
-              style={[
-                styles.logo,
-                { color: colors.accent },
-              ]}
-            >
-              CELESTIAL CYCLE
-            </Text>
-
+          <Image
+            source={require('../../assets/images/celestial-cycle-logo.png')}
+            contentFit="contain"
+            accessibilityLabel="Celestial Cycle logo"
+            style={styles.logoImage}
+          />
+          <View style={styles.headerCopy}>
             <Text
               style={[
                 styles.greeting,
@@ -184,32 +248,12 @@ export default function HomeScreen() {
                 : 'A fresh day starts with healthy habits.'}
             </Text>
           </View>
-
-          {/* DAY / NIGHT TOGGLE */}
-          <Pressable
-            onPress={() => setIsNight(!isNight)}
-            style={[
-              styles.themeToggle,
-              { backgroundColor: colors.secondaryCard },
-            ]}
-            accessibilityRole="switch"
-            accessibilityState={{ checked: isNight }}
-            accessibilityLabel="Toggle day and night theme"
-          >
-            <Ionicons
-              name={isNight ? 'moon' : 'sunny'}
-              size={23}
-              color={colors.accent}
-            />
-          </Pressable>
         </View>
 
         {/* MAIN HERO CARD */}
-        <View
-          style={[
-            styles.heroCard,
-            { backgroundColor: colors.card },
-          ]}
+        <LinearGradient
+          colors={colors.heroGradient}
+          style={styles.heroCard}
         >
           <View style={styles.heroTop}>
             <View style={styles.heroTextContainer}>
@@ -276,6 +320,105 @@ export default function HomeScreen() {
               color="#FFFFFF"
             />
           </Pressable>
+        </LinearGradient>
+
+        {/* NIGHT SKY IMAGE */}
+        <View
+          style={[
+            styles.skyCard,
+            { backgroundColor: colors.card },
+          ]}
+        >
+          <Image
+            source={{
+              uri: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1200&q=80',
+            }}
+            contentFit="cover"
+            transition={250}
+            accessibilityLabel="A colorful nebula glowing in deep space"
+            style={styles.skyImage}
+          />
+          <View style={styles.skyCaption}>
+            <Text style={[styles.skyCaptionLabel, { color: colors.accent }]}>
+              A PAUSE UNDER THE STARS
+            </Text>
+            <Text style={[styles.skyCaptionTitle, { color: colors.text }]}>
+              Make room for wonder.
+            </Text>
+          </View>
+        </View>
+
+        {/* LIVE CONDITIONS */}
+        <View
+          style={[
+            styles.weatherCard,
+            { backgroundColor: colors.card },
+          ]}
+        >
+          <View style={styles.weatherHeader}>
+            <View
+              style={[
+                styles.weatherIcon,
+                { backgroundColor: colors.secondaryCard },
+              ]}
+            >
+              <Ionicons
+                name="cloudy-night-outline"
+                size={23}
+                color={colors.accent}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.weatherLabel, { color: colors.secondaryText }]}>
+                CURRENT CONDITIONS
+              </Text>
+              <Text style={[styles.weatherLocation, { color: colors.text }]}>
+                Oxford, OH
+              </Text>
+            </View>
+            {weatherStatus === 'loading' && (
+              <ActivityIndicator color={colors.accent} size="small" />
+            )}
+          </View>
+
+          {weatherStatus === 'success' && weather && (
+            <View style={styles.weatherReading}>
+              <Text style={[styles.weatherTemperature, { color: colors.text }]}>
+                {weather.temperature.toFixed(1)}°F
+              </Text>
+              <Text style={[styles.weatherDescription, { color: colors.secondaryText }]}>
+                {weather.description}
+              </Text>
+            </View>
+          )}
+
+          {weatherStatus === 'loading' && (
+            <Text style={[styles.weatherMessage, { color: colors.secondaryText }]}>
+              Checking the latest conditions...
+            </Text>
+          )}
+
+          {weatherStatus === 'error' && (
+            <View>
+              <Text style={[styles.weatherMessage, { color: colors.secondaryText }]}>
+                Current conditions couldn&apos;t be loaded. Check your connection and try again.
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Retry loading current conditions"
+                onPress={() => setWeatherRefreshKey((key) => key + 1)}
+                style={styles.weatherRetry}
+              >
+                <Text style={[styles.weatherRetryText, { color: colors.accent }]}>
+                  Try again
+                </Text>
+                <Ionicons name="refresh" size={15} color={colors.accent} />
+              </Pressable>
+            </View>
+          )}
+          <Text style={[styles.weatherAttribution, { color: colors.secondaryText }]}>
+            Weather data by Open-Meteo
+          </Text>
         </View>
 
         {/* SLEEP SCHEDULE */}
@@ -759,7 +902,8 @@ export default function HomeScreen() {
         </View>
 
       </ScrollView>
-    </SafeAreaView>
+      </SafeAreaView>
+    </LinearGradient>
   );
 }
 
@@ -777,16 +921,19 @@ const styles = StyleSheet.create({
 
   header: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 14,
     marginBottom: 25,
   },
 
-  logo: {
-    fontFamily: 'SpaceMono',
-    fontSize: 11,
-    letterSpacing: 2,
-    marginBottom: 8,
+  logoImage: {
+    width: 54,
+    height: 54,
+    borderRadius: 14,
+  },
+
+  headerCopy: {
+    flex: 1,
   },
 
   greeting: {
@@ -800,18 +947,114 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
 
-  themeToggle: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-
   heroCard: {
     borderRadius: 24,
     padding: 21,
     marginBottom: 30,
+  },
+
+  skyCard: {
+    borderRadius: 20,
+    overflow: 'hidden',
+    marginBottom: 16,
+  },
+
+  skyImage: {
+    width: '100%',
+    height: 175,
+    backgroundColor: '#302B43',
+  },
+
+  skyCaption: {
+    paddingHorizontal: 17,
+    paddingVertical: 15,
+  },
+
+  skyCaptionLabel: {
+    fontFamily: 'SpaceMono',
+    fontSize: 9,
+    letterSpacing: 1.2,
+    marginBottom: 6,
+  },
+
+  skyCaptionTitle: {
+    fontFamily: 'Quicksand_700Bold',
+    fontSize: 18,
+  },
+
+  weatherCard: {
+    borderRadius: 20,
+    padding: 18,
+    marginBottom: 30,
+  },
+
+  weatherHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+
+  weatherIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  weatherLabel: {
+    fontFamily: 'SpaceMono',
+    fontSize: 9,
+    letterSpacing: 1,
+  },
+
+  weatherLocation: {
+    fontFamily: 'Quicksand_700Bold',
+    fontSize: 14,
+    marginTop: 4,
+  },
+
+  weatherReading: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 10,
+    marginTop: 15,
+  },
+
+  weatherTemperature: {
+    fontFamily: 'Quicksand_700Bold',
+    fontSize: 26,
+  },
+
+  weatherDescription: {
+    fontFamily: 'Quicksand_500Medium',
+    fontSize: 14,
+  },
+
+  weatherMessage: {
+    fontFamily: 'Quicksand_500Medium',
+    fontSize: 12,
+    lineHeight: 18,
+    marginTop: 12,
+  },
+
+  weatherAttribution: {
+    fontFamily: 'Quicksand_500Medium',
+    fontSize: 10,
+    marginTop: 12,
+  },
+
+  weatherRetry: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 8,
+  },
+
+  weatherRetryText: {
+    fontFamily: 'Quicksand_700Bold',
+    fontSize: 12,
   },
 
   heroTop: {

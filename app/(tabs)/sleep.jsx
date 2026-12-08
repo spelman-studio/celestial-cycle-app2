@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   View,
   Text,
@@ -7,65 +7,33 @@ import {
   TextInput,
 } from "react-native";
 
-import {
-  Ionicons,
-  MaterialCommunityIcons,
-} from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
+import { Ionicons } from "@expo/vector-icons";
 
-import { screenColors, styles } from "../../styles";
+import { sleepColors, styles } from "../../styles";
+import SoundscapeControls from "../../components/SoundscapeControls";
+import ThemedImageCard from "../../components/ThemedImageCard";
 
-const SOUNDSCAPES = [
+const RELAXING_GAMES = [
   {
-    id: "1",
-    title: "Rainy Evening",
-    description: "Soft rainfall and distant thunder",
-    icon: "rainy-outline",
-    duration: "30 min",
+    id: "star-garden",
+    title: "Star Garden",
+    description: "Light up a quiet constellation at your own pace.",
+    icon: "star-outline",
   },
   {
-    id: "2",
-    title: "Ocean Waves",
-    description: "Gentle waves washing ashore",
-    icon: "water-outline",
-    duration: "45 min",
-  },
-  {
-    id: "3",
-    title: "Forest Ambience",
-    description: "Wind through trees and nighttime nature",
-    icon: "leaf-outline",
-    duration: "30 min",
-  },
-  {
-    id: "4",
-    title: "Soft White Noise",
-    description: "A steady, calming background sound",
-    icon: "volume-medium-outline",
-    duration: "60 min",
+    id: "dream-word-search",
+    title: "Dream Word Search",
+    description: "Gently find words for a peaceful night.",
+    icon: "search-outline",
   },
 ];
 
-const BREATHING_STEPS = [
-  {
-    title: "Breathe in",
-    duration: "4 seconds",
-    instruction: "Slowly inhale through your nose.",
-  },
-  {
-    title: "Hold",
-    duration: "4 seconds",
-    instruction: "Gently hold your breath.",
-  },
-  {
-    title: "Breathe out",
-    duration: "6 seconds",
-    instruction: "Slowly release your breath.",
-  },
-  {
-    title: "Rest",
-    duration: "2 seconds",
-    instruction: "Relax your shoulders and jaw.",
-  },
+const DREAM_LETTERS = [
+  ["D", "R", "E", "A", "M"],
+  ["M", "O", "O", "N", "S"],
+  ["R", "E", "S", "T", "A"],
+  ["C", "A", "L", "M", "Y"],
 ];
 
 function displayTime(time) {
@@ -80,28 +48,38 @@ function displayTime(time) {
   });
 }
 
-export default function SleepScreen({
-  colors = screenColors,
-  bedtime = "23:00",
-} = {}) {
-  const [selectedSound, setSelectedSound] = useState("1");
-  const [playing, setPlaying] = useState(false);
-  const [breathingStep, setBreathingStep] = useState(0);
+export default function SleepScreen() {
+  const colors = sleepColors;
+  const bedtime = "23:00";
   const [journal, setJournal] = useState("");
+  const [selectedGame, setSelectedGame] = useState("star-garden");
+  const [litStars, setLitStars] = useState([]);
+  const [selectedDreamLetters, setSelectedDreamLetters] = useState([]);
 
-  const currentStep = BREATHING_STEPS[breathingStep];
+  function toggleStar(index) {
+    setLitStars((current) =>
+      current.includes(index)
+        ? current.filter((star) => star !== index)
+        : [...current, index]
+    );
+  }
 
-  function nextBreathingStep() {
-    setBreathingStep(
-      (previous) => (previous + 1) % BREATHING_STEPS.length
+  function toggleDreamLetter(row, col) {
+    const key = `${row}-${col}`;
+    setSelectedDreamLetters((current) =>
+      current.includes(key)
+        ? current.filter((letter) => letter !== key)
+        : [...current, key]
     );
   }
 
   return (
-    <ScrollView
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={styles.scrollContent}
-    >
+    <LinearGradient colors={colors.backgroundGradient} style={{ flex: 1 }}>
+      <ScrollView
+        style={{ backgroundColor: "transparent" }}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+      >
       {/* HEADER */}
 
       <Text style={[styles.pageEyebrow, { color: colors.accent }]}>
@@ -116,13 +94,18 @@ export default function SleepScreen({
         Create a peaceful transition from a busy day to a restful night.
       </Text>
 
+      <ThemedImageCard
+        source={require("../../assets/images/sleep-starry-sky.jpg")}
+        accessibilityLabel="A starry sky above a mountain"
+        caption="Find a little quiet under the stars."
+        colors={colors}
+      />
+
       {/* BEDTIME */}
 
-      <View
-        style={[
-          styles.sleepHero,
-          { backgroundColor: colors.primaryLight },
-        ]}
+      <LinearGradient
+        colors={colors.heroGradient}
+        style={styles.sleepHero}
       >
         <Ionicons name="moon" size={32} color={colors.accent} />
 
@@ -137,205 +120,169 @@ export default function SleepScreen({
         <Text style={[styles.pageDescription, { color: colors.muted }]}>
           Give yourself time to wind down before bed.
         </Text>
-      </View>
+      </LinearGradient>
 
-      {/* SOUNDSCAPES */}
+      <SoundscapeControls
+        colors={colors}
+        mode="sleep"
+        title="Calming soundscapes"
+        description="Choose a background atmosphere."
+      />
 
       <Text style={[styles.sectionTitle, { color: colors.text }]}>
-        Calming soundscapes
+        Relaxing games
       </Text>
 
       <Text style={[styles.sectionSubtitle, { color: colors.muted }]}>
-        Choose a background atmosphere.
+        Settle in with a gentle game. There is no timer or score to chase.
       </Text>
 
-      {SOUNDSCAPES.map((sound) => {
-        const selected = selectedSound === sound.id;
+      <View style={styles.gameGrid}>
+        {RELAXING_GAMES.map((game) => {
+          const selected = selectedGame === game.id;
 
-        return (
-          <Pressable
-            key={sound.id}
-            onPress={() => {
-              setSelectedSound(sound.id);
-              setPlaying(false);
-            }}
-            style={[
-              styles.soundRow,
-              {
-                backgroundColor: selected
-                  ? colors.primaryLight
-                  : colors.surface,
-                borderColor: selected
-                  ? colors.primary
-                  : colors.border,
-              },
-            ]}
-          >
-            <Ionicons
-              name={sound.icon}
-              size={25}
-              color={colors.accent}
-            />
-
-            <View style={{ flex: 1 }}>
-              <Text style={[styles.soundTitle, { color: colors.text }]}>
-                {sound.title}
+          return (
+            <Pressable
+              key={game.id}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              onPress={() => setSelectedGame(game.id)}
+              style={[
+                styles.gameCard,
+                {
+                  backgroundColor: selected
+                    ? colors.primaryLight
+                    : colors.surface,
+                  borderColor: selected ? colors.primary : colors.border,
+                  borderWidth: 1,
+                },
+              ]}
+            >
+              <View style={styles.gameIcon}>
+                <Ionicons name={game.icon} size={25} color={colors.accent} />
+              </View>
+              <Text style={[styles.gameTitle, { color: colors.text }]}>
+                {game.title}
               </Text>
-
-              <Text
-                style={[styles.soundDescription, { color: colors.muted }]}
-              >
-                {sound.description}
+              <Text style={[styles.gameDescription, { color: colors.muted }]}>
+                {game.description}
               </Text>
+            </Pressable>
+          );
+        })}
+      </View>
 
-              <Text style={[styles.soundDuration, { color: colors.muted }]}>
-                {sound.duration}
-              </Text>
+      <View
+        style={[
+          styles.card,
+          {
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+            marginTop: 20,
+          },
+        ]}
+      >
+        {selectedGame === "star-garden" ? (
+          <>
+            <Text style={[styles.gameSectionTitle, { color: colors.text }]}>
+              Make a star garden
+            </Text>
+            <Text style={[styles.gameSectionSubtitle, { color: colors.muted }]}>
+              Tap any stars you would like to light up.
+            </Text>
+            <View style={styles.wordGrid}>
+              {Array.from({ length: 12 }, (_, index) => {
+                const lit = litStars.includes(index);
+                return (
+                  <Pressable
+                    key={index}
+                    accessibilityRole="checkbox"
+                    accessibilityLabel={`Star ${index + 1}`}
+                    accessibilityState={{ checked: lit }}
+                    onPress={() => toggleStar(index)}
+                    style={[
+                      styles.letterCell,
+                      {
+                        backgroundColor: lit
+                          ? colors.primary
+                          : colors.surfaceAlt,
+                      },
+                    ]}
+                  >
+                    <Ionicons
+                      name={lit ? "star" : "star-outline"}
+                      size={20}
+                      color={lit ? "#FFFFFF" : colors.accent}
+                    />
+                  </Pressable>
+                );
+              })}
             </View>
-
-            <Ionicons
-              name={selected ? "radio-button-on" : "radio-button-off"}
-              size={22}
-              color={colors.accent}
-            />
-          </Pressable>
-        );
-      })}
-
-      {/* PLAYER */}
-
-      <View
-        style={[
-          styles.card,
-          {
-            backgroundColor: colors.surface,
-            borderColor: colors.border,
-          },
-        ]}
-      >
-        <Text style={[styles.playerLabel, { color: colors.muted }]}>
-          SELECTED SOUNDSCAPE
-        </Text>
-
-        <View style={styles.soundPlayer}>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.playerTitle, { color: colors.text }]}>
-              {SOUNDSCAPES.find(
-                (sound) => sound.id === selectedSound
-              ).title}
+            <Text style={[styles.smallNote, { color: colors.muted }]}>
+              {litStars.length} {litStars.length === 1 ? "star" : "stars"} lit
             </Text>
-
-            <Text style={[styles.playerNote, { color: colors.muted }]}>
-              Sound preview interface
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setLitStars([])}
+              style={styles.resetButton}
+            >
+              <Text style={[styles.resetText, { color: colors.accent }]}>
+                Clear the sky
+              </Text>
+            </Pressable>
+          </>
+        ) : (
+          <>
+            <Text style={[styles.gameSectionTitle, { color: colors.text }]}>
+              A dreamy word search
             </Text>
-          </View>
-
-          <Pressable
-            onPress={() => setPlaying(!playing)}
-            style={[
-              styles.playButton,
-              { backgroundColor: colors.primary },
-            ]}
-          >
-            <Ionicons
-              name={playing ? "pause" : "play"}
-              size={22}
-              color="#FFFFFF"
-            />
-          </Pressable>
-        </View>
-
-        <Text style={[styles.smallNote, { color: colors.muted }]}>
-          This is a visual playback control. Connect an audio source to enable
-          actual sound playback.
-        </Text>
-      </View>
-
-      {/* BREATHING */}
-
-      <Text style={[styles.sectionTitle, { color: colors.text }]}>
-        Breathing space
-      </Text>
-
-      <Text style={[styles.sectionSubtitle, { color: colors.muted }]}>
-        A simple exercise to help you slow down.
-      </Text>
-
-      <View
-        style={[
-          styles.card,
-          {
-            backgroundColor: colors.surface,
-            borderColor: colors.border,
-          },
-        ]}
-      >
-        <View style={styles.breathingContainer}>
-          <View
-            style={[
-              styles.breathingCircle,
-              {
-                backgroundColor: colors.primaryLight,
-                borderColor: colors.primary,
-              },
-            ]}
-          >
-            <MaterialCommunityIcons
-              name="weather-windy"
-              size={34}
-              color={colors.accent}
-            />
-
-            <Text style={[styles.breathingNumber, { color: colors.text }]}>
-              {currentStep.duration}
+            <Text style={[styles.gameSectionSubtitle, { color: colors.muted }]}>
+              Tap letters to highlight words like DREAM, MOON, REST, and CALM.
             </Text>
-          </View>
-
-          <Text style={[styles.breathingTitle, { color: colors.text }]}>
-            {currentStep.title}
-          </Text>
-
-          <Text
-            style={[styles.breathingDescription, { color: colors.muted }]}
-          >
-            {currentStep.instruction}
-          </Text>
-
-          <View style={styles.breathingDots}>
-            {BREATHING_STEPS.map((step, index) => (
-              <View
-                key={step.title}
-                style={[
-                  styles.breathingDot,
-                  {
-                    backgroundColor:
-                      index === breathingStep
-                        ? colors.accent
-                        : colors.border,
-                  },
-                ]}
-              />
-            ))}
-          </View>
-
-          <Pressable
-            onPress={nextBreathingStep}
-            style={[
-              styles.primaryButton,
-              { backgroundColor: colors.primary },
-            ]}
-          >
-            <Text style={styles.primaryButtonText}>
-              Next breathing step
-            </Text>
-
-            <Ionicons
-              name="arrow-forward"
-              size={17}
-              color="#FFFFFF"
-            />
-          </Pressable>
-        </View>
+            <View style={styles.wordGrid}>
+              {DREAM_LETTERS.map((row, rowIndex) =>
+                row.map((letter, colIndex) => {
+                  const key = `${rowIndex}-${colIndex}`;
+                  const selected = selectedDreamLetters.includes(key);
+                  return (
+                    <Pressable
+                      key={key}
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: selected }}
+                      onPress={() => toggleDreamLetter(rowIndex, colIndex)}
+                      style={[
+                        styles.letterCell,
+                        {
+                          backgroundColor: selected
+                            ? colors.primary
+                            : colors.surfaceAlt,
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.letterText,
+                          { color: selected ? "#FFFFFF" : colors.text },
+                        ]}
+                      >
+                        {letter}
+                      </Text>
+                    </Pressable>
+                  );
+                })
+              )}
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setSelectedDreamLetters([])}
+              style={styles.resetButton}
+            >
+              <Text style={[styles.resetText, { color: colors.accent }]}>
+                Clear highlights
+              </Text>
+            </Pressable>
+          </>
+        )}
       </View>
 
       {/* JOURNAL */}
@@ -418,6 +365,7 @@ export default function SleepScreen({
           </View>
         </View>
       </View>
-    </ScrollView>
+      </ScrollView>
+    </LinearGradient>
   );
 }

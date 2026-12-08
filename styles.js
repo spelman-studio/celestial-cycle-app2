@@ -2,14 +2,45 @@
 import { StyleSheet } from 'react-native';
 
 export const screenColors = {
-  accent: '#A98BE0',
-  border: '#E8DFF5',
-  muted: '#777087',
-  primary: '#A98BE0',
-  primaryLight: '#EEE7FC',
-  surface: '#FFFFFF',
-  surfaceAlt: '#F7F3FF',
+  background: '#FFF5FA',
+  backgroundGradient: ['#FCE4EF', '#FFF0F6', '#FFF0E8', '#F2E9FF'],
+  heroGradient: ['#F4C8DD', '#FBE3EC', '#FFE5D4', '#EEE1FC'],
+  accent: '#B9578A',
+  border: '#EDD5E2',
+  muted: '#7D6878',
+  primary: '#B9578A',
+  primaryLight: '#F9E2ED',
+  surface: '#FFFCFE',
+  surfaceAlt: '#FFF1F6',
   text: '#302747',
+};
+
+export const sleepColors = {
+  background: '#100B22',
+  backgroundGradient: ['#0C081A', '#180E2D', '#23133B', '#192443'],
+  heroGradient: ['#36204F', '#4A2A68', '#35466F'],
+  accent: '#C4A5FF',
+  border: '#44345C',
+  muted: '#BDB0D2',
+  primary: '#A184EF',
+  primaryLight: '#2C2042',
+  surface: '#1B1430',
+  surfaceAlt: '#2B1E44',
+  text: '#F2F1FF',
+};
+
+export const focusColors = {
+  background: '#FFF5FA',
+  backgroundGradient: ['#FFE5F1', '#FFF0F7', '#FFF0E7', '#F8E8F7'],
+  heroGradient: ['#EFB4D2', '#F5C1D8', '#FFD0B4'],
+  accent: '#C54D82',
+  border: '#EFD0DE',
+  muted: '#826B7A',
+  primary: '#D95C91',
+  primaryLight: '#FFE1ED',
+  surface: '#FFFCFE',
+  surfaceAlt: '#FFF0F6',
+  text: '#463432',
 };
 
 export const styles = StyleSheet.create({
@@ -18,89 +49,6 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 22,
     paddingTop: 20,
     paddingBottom: 35,
-  },
-
-  header: {
-    marginBottom: 25,
-  },
-
-  greeting: {
-    fontFamily: 'Quicksand_700Bold',
-    fontSize: 28,
-  },
-
-  headerTitle: {
-    fontFamily: 'Quicksand_700Bold',
-    fontSize: 25,
-  },
-
-  clockText: {
-    fontFamily: 'SpaceMono',
-    fontSize: 17,
-  },
-
-  // Theme toggle
-  modeToggle: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-
-  // Hero cards
-  heroCard: {
-    padding: 22,
-    borderRadius: 24,
-    marginBottom: 28,
-  },
-
-  heroTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 20,
-  },
-
-  heroEyebrow: {
-    fontFamily: 'SpaceMono',
-    fontSize: 10,
-    letterSpacing: 1.5,
-    marginBottom: 8,
-  },
-
-  heroTitle: {
-    fontFamily: 'Quicksand_700Bold',
-    fontSize: 25,
-    marginBottom: 8,
-  },
-
-  heroDescription: {
-    fontFamily: 'Quicksand_500Medium',
-    fontSize: 13,
-    lineHeight: 20,
-  },
-
-  heroIconCircle: {
-    width: 75,
-    height: 75,
-    borderRadius: 40,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-
-  heroButton: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 14,
-    borderRadius: 14,
-    gap: 9,
-  },
-
-  heroButtonText: {
-    fontFamily: 'Quicksand_700Bold',
-    fontSize: 14,
-    color: '#FFFFFF',
   },
 
   // Section headings
@@ -112,7 +60,8 @@ export const styles = StyleSheet.create({
   sectionSubtitle: {
     fontFamily: 'Quicksand_500Medium',
     fontSize: 12,
-    marginTop: 4,
+    marginTop: 6,
+    marginBottom: 12,
   },
 
   // General cards
@@ -122,118 +71,9 @@ export const styles = StyleSheet.create({
     marginBottom: 14,
   },
 
-  // Sleep schedule
-  scheduleRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 12,
-  },
-
-  scheduleItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-
-  scheduleDivider: {
-    height: 1,
-    marginVertical: 10,
-  },
-
   scheduleLabel: {
     fontFamily: 'SpaceMono',
     fontSize: 10,
-  },
-
-  scheduleTime: {
-    fontFamily: 'Quicksand_700Bold',
-    fontSize: 19,
-    marginTop: 4,
-  },
-
-  timeControls: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-
-  timeButton: {
-    width: 35,
-    height: 35,
-    borderRadius: 11,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-
-  scheduleNoteText: {
-    fontFamily: 'Quicksand_500Medium',
-    fontSize: 11,
-    marginTop: 12,
-  },
-
-  // Activities and progress
-  activityRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    padding: 14,
-  },
-
-  activityIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: 13,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-
-  activityTitle: {
-    fontFamily: 'Quicksand_700Bold',
-    fontSize: 14,
-  },
-
-  activitySubtitle: {
-    fontFamily: 'Quicksand_500Medium',
-    fontSize: 11,
-    marginTop: 4,
-  },
-
-  progressText: {
-    fontFamily: 'Quicksand_700Bold',
-    fontSize: 13,
-  },
-
-  progressTrack: {
-    height: 8,
-    borderRadius: 10,
-    overflow: 'hidden',
-  },
-
-  progressFill: {
-    height: '100%',
-    borderRadius: 10,
-  },
-
-  // Tips
-  tipRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    padding: 15,
-    borderRadius: 17,
-    marginBottom: 11,
-  },
-
-  tipTitle: {
-    fontFamily: 'Quicksand_700Bold',
-    fontSize: 13,
-  },
-
-  tipDescription: {
-    fontFamily: 'Quicksand_500Medium',
-    fontSize: 11,
-    lineHeight: 16,
-    marginTop: 4,
   },
 
   // Sleep screen
@@ -259,6 +99,12 @@ export const styles = StyleSheet.create({
     padding: 22,
     borderRadius: 22,
     marginVertical: 20,
+  },
+
+  modeHero: {
+    padding: 22,
+    borderRadius: 22,
+    marginBottom: 20,
   },
 
   sleepHeroTime: {
@@ -327,61 +173,6 @@ export const styles = StyleSheet.create({
     fontFamily: 'Quicksand_500Medium',
     fontSize: 11,
     lineHeight: 17,
-  },
-
-  // Breathing activity
-  breathingContainer: {
-    alignItems: 'center',
-    padding: 20,
-  },
-
-  breathingCircle: {
-    width: 150,
-    height: 150,
-    borderRadius: 75,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-
-  breathingNumber: {
-    fontFamily: 'Quicksand_700Bold',
-    fontSize: 35,
-  },
-
-  breathingTitle: {
-    fontFamily: 'Quicksand_700Bold',
-    fontSize: 18,
-    marginTop: 20,
-  },
-
-  breathingDescription: {
-    fontFamily: 'Quicksand_500Medium',
-    fontSize: 12,
-    textAlign: 'center',
-    marginTop: 8,
-  },
-
-  breathingDots: {
-    flexDirection: 'row',
-    gap: 8,
-    marginTop: 18,
-  },
-
-  breathingDot: {
-    width: 9,
-    height: 9,
-    borderRadius: 5,
-  },
-
-  primaryButton: {
-    padding: 15,
-    borderRadius: 14,
-    alignItems: 'center',
-  },
-
-  primaryButtonText: {
-    fontFamily: 'Quicksand_700Bold',
-    color: '#FFFFFF',
   },
 
   // Journal

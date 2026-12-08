@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   View,
   Text,
@@ -6,12 +6,15 @@ import {
   Pressable,
 } from "react-native";
 
+import { LinearGradient } from "expo-linear-gradient";
 import {
   Ionicons,
   MaterialCommunityIcons,
 } from "@expo/vector-icons";
 
-import { screenColors, styles } from "../../styles";
+import { focusColors, styles } from "../../styles";
+import SoundscapeControls from "../../components/SoundscapeControls";
+import ThemedImageCard from "../../components/ThemedImageCard";
 
 const GAMES = [
   {
@@ -48,7 +51,8 @@ const LETTERS = [
   ["F", "O", "C", "U", "S"],
 ];
 
-export default function FocusScreen({ colors = screenColors } = {}) {
+export default function FocusScreen() {
+  const colors = focusColors;
   const [selectedGame, setSelectedGame] = useState("Word Search");
   const [selectedLetters, setSelectedLetters] = useState([]);
 
@@ -65,11 +69,13 @@ export default function FocusScreen({ colors = screenColors } = {}) {
   }
 
   return (
-    <ScrollView
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={styles.scrollContent}
-    >
-      {/* HEADER */}
+    <LinearGradient colors={colors.backgroundGradient} style={{ flex: 1 }}>
+      <ScrollView
+        style={{ backgroundColor: "transparent" }}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+      >
+      <LinearGradient colors={colors.heroGradient} style={styles.modeHero}>
 
       <Text style={[styles.pageEyebrow, { color: colors.accent }]}>
         MINDFUL MOMENTS
@@ -83,6 +89,21 @@ export default function FocusScreen({ colors = screenColors } = {}) {
         Take a break with gentle activities that encourage focus without
         overstimulation.
       </Text>
+      </LinearGradient>
+
+      <ThemedImageCard
+        source={require("../../assets/images/focus-sunrise.jpg")}
+        accessibilityLabel="Sunrise over a peaceful landscape"
+        caption="A brighter start, one moment at a time."
+        colors={colors}
+      />
+
+      <SoundscapeControls
+        colors={colors}
+        mode="focus"
+        title="Focus soundscapes"
+        description="Choose a quiet audio backdrop for your next activity."
+      />
 
       {/* GAME SELECTION */}
 
@@ -261,6 +282,7 @@ export default function FocusScreen({ colors = screenColors } = {}) {
           </View>
         </View>
       )}
-    </ScrollView>
+      </ScrollView>
+    </LinearGradient>
   );
 }
